@@ -61,12 +61,15 @@ const FemForeKWR = [
 	"Teresa",
 	"Ludwika",
 	"Wiktoria",
+	"Anka",
+	"Iwona",
 	
 	// CROATIAN
 	"Jelena",
 	"Božena",
 	"Anamarija",
 	"Adrijana",
+	"Marjana",
 	"Slađana",
 	"Svjetlana",
 	"Snežana",
@@ -499,6 +502,11 @@ const locations = [
 	"Southern Zhesa",
 	"Central Zhesa",
 	"Northern Zhesa",
+	// female could only get WL and Central, male could only get south and northern, so we add more to the pool
+	"Southern Zhesa",
+	"Central Zhesa",
+	"Northern Zhesa",
+	"Wasland",
 ]
 
 const locWasland = [
@@ -563,7 +571,7 @@ function randChar() {
 		let from = 0
 		let debug = from
 		for (let i = 0; i < lastFour; i++) {
-			if(from < 3) {
+			if(from < 7) {
 				from++
 			} else {
 				from = 0
@@ -572,12 +580,17 @@ function randChar() {
 
 		let fromcity = 0
 		let fromtable = locWasland
-		if (from == 1) {
+		if (from == 1 || from == 4) {
 			fromtable = locSouthern
-		} else if (from == 2) {
+			from = 1
+		} else if (from == 2 || from == 5) {
 			fromtable = locCentral
-		} else if (from == 3) {
+			from = 2
+		} else if (from == 3 || from == 6) {
 			fromtable = locNorth
+			from = 3
+		} else {
+			from = 0
 		}
 		for (let i = 0; i < middleFour; i++) {
 			if(fromcity < fromtable.length-1) {
