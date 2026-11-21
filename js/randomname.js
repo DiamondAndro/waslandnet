@@ -61,12 +61,15 @@ const FemForeKWR = [
 	"Teresa",
 	"Ludwika",
 	"Wiktoria",
+	"Anka",
+	"Iwona",
 	
 	// CROATIAN
 	"Jelena",
 	"Božena",
 	"Anamarija",
 	"Adrijana",
+	"Marjana",
 	"Slađana",
 	"Svjetlana",
 	"Snežana",
