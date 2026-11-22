@@ -57,7 +57,7 @@ const FemForeKWR = [
 	"Ewa",
 	"Dobrosława",
 	"Oliwia",
-	"Iwona",
+	"Krystyna",
 	"Teresa",
 	"Ludwika",
 	"Wiktoria",
