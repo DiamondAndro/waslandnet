@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latin to Cyrillic</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-DQvkBjpPgn7RC31MCQoOeC9TI2kdqa4+BSgNMNj8v77fdC77Kj5zpWFTJaaAoMbC" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.4/dist/js/bootstrap.bundle.min.js" integrity="sha384-YUe2LzesAfftltw+PEaao2tjU/QATaW/rOitAq67e0CT0Zi2VVRL0oC4+gAaeBKu" crossorigin="anonymous"></script>
+    <script src="js/jquery-3.7.1.min.js"></script>
+</head>
+<body>
+<main class="container py-5">
+<div class="card shadow-sm">
+<div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+<h1 class="h4 mb-0">Latin → Khersovian Cyrillic</h1>
+<button id="copy" type="button" class="btn btn-primary">Copy</button>
+</div>
+<div class="card-body">
+<div class="row g-3">
+<div class="col-md-6">
+<label for="in" class="form-label fw-semibold">Latin</label>
+<textarea id="in" class="form-control fs-5" rows="10" placeholder="Type here, e.g. ABCD"></textarea>
+</div>
+<div class="col-md-6">
+<label for="out" class="form-label fw-semibold">Khersovian Cyrillic</label>
+<textarea id="out" class="form-control fs-5 bg-body-secondary" rows="10" readonly></textarea>
+</div>
+</div>
+</div>
+</div>
+</main>
+<script>
+// EDIT YOUR RULES HERE: one per line, latin = cyrillic (longer ones win)
+const RULES = 
+`
+ya = я
+yu = ю
+zh = ж
+ch = ч
+sh = ш
+shch = щ
+kh = х
+ts = ц
+a = а
+b = б
+c = ц
+č = ч
+d = д
+e = е
+f = ф
+g = г
+h = х
+i = і
+j = й
+ju = ю
+ja = я
+k = к
+l = л
+lj = љ
+m = м
+n = н
+nj = њ
+o = о
+p = п
+q = к
+r = р
+s = с
+š = ш
+t = т
+u = у
+v = в
+z = з
+ž = ж
+šč = щ
+' = ь
+
+w = в
+x = кс
+y = й
+`;
+
+function parse(rules) {
+  const map = Object.create(null);
+  for (const line of rules.normalize('NFC').split('\n')) {
+    const at = line.indexOf('=');
+    const from = line.slice(0, at).trim().toLowerCase(), to = line.slice(at + 1).trim();
+    if (at > -1 && from && to) map[from] = to;
+  }
+  return map;
+}
+
+function convert(text, map) {
+  text = text.normalize('NFC');
+  let out = '';
+  for (let i = 0; i < text.length;) {
+    let len = Math.max(1, ...Object.keys(map).map(k => k.length)), chunk, hit;
+    for (; len > 0; len--) {          // longest match first
+      chunk = text.slice(i, i + len);
+      hit = map[chunk.toLowerCase()];
+      if (hit && chunk.length === len) break;
+    }
+    if (!len) { out += text[i++]; continue; }
+    if (chunk[0] !== chunk[0].toLowerCase()) hit = hit[0].toUpperCase() + hit.slice(1);
+    out += hit;
+    i += len;
+  }
+  return out;
+}
+
+const $ = id => document.getElementById(id);
+const input = $('in'), output = $('out'), copy = $('copy');
+const map = parse(RULES);
+const update = () => output.value = convert(input.value, map);
+
+try { input.value = localStorage.getItem('text') ?? ''; } catch {}
+input.addEventListener('input', () => {
+  try { localStorage.setItem('text', input.value); } catch {}
+  update();
+});
+copy.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(output.value); copy.textContent = 'Copied'; }
+  catch { output.select(); copy.textContent = 'Press Ctrl+C'; }
+  setTimeout(() => copy.textContent = 'Copy result', 1500);
+});
+update();
+</script>
+</body>
+</html>
